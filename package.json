@@ -1,0 +1,20 @@
+{
+  "name": "truehd-passthrough",
+  "version": "1.0.0",
+  "description": "Dolby TrueHD and Atmos from Jellyfin over eARC on rooted LG webOS TVs",
+  "scripts": {
+    "files": "python3 tools/make_files.py",
+    "test": "bash test/ctl.sh && node test/ui.mjs",
+    "package": "rm -rf dist && mkdir dist && USER=root ares-package app -o dist",
+    "deploy": "npm run package && python3 tools/install.py dist/*.ipk"
+  },
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SKrissel/webos-truehd-passthrough.git"
+  }
+}

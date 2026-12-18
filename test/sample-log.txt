@@ -1,0 +1,60 @@
+2026-12-18 19:36:35   /usr/lib/gstreamer-1.0/libgstlgaudiodec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:36:35   /usr/lib/gstreamer-1.0/libgstdecproxy.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:36:35   /usr/lib/gstreamer-1.0/libgstfakedec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:36:35   /usr/lib/gstreamer-1.0/libgstplayback.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:36:35   /mnt/lg/flash/data/gst_1_0_registry.arm.bin: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:36:35   restarting the media players (1 processes), the TV starts fresh ones by itself
+2026-12-18 19:36:35   notice when playing: on
+2026-12-18 19:36:35 on: TrueHD is passed through. A restart of the TV undoes all of it.
+2026-12-18 19:52:18 removing existing mounts first
+2026-12-18 19:52:18   restarting the media players (1 processes), the TV starts fresh ones by itself
+2026-12-18 19:52:18   /usr/lib/gstreamer-1.0/libgstplayback.so: original again
+2026-12-18 19:52:18   /usr/lib/gstreamer-1.0/libgstlgaudiodec.so: original again
+2026-12-18 19:52:18   /usr/lib/gstreamer-1.0/libgstfakedec.so: original again
+2026-12-18 19:52:18   /usr/lib/gstreamer-1.0/libgstdecproxy.so: original again
+2026-12-18 19:52:18   /mnt/lg/flash/data/gst_1_0_registry.arm.bin: original again
+2026-12-18 19:52:18 switching on (app 0.3.0)
+2026-12-18 19:52:18   TV recognised: LG G4 (o24), webOS 11.2.0, all 5 original files checked (SHA-256)
+2026-12-18 19:52:18   TrueHD plugin in /home/root/truehd is up to date
+2026-12-18 19:52:18   libgstlgaudiodec.so: copy with 5 change(s) present, checksum ok
+2026-12-18 19:52:18   libgstdecproxy.so: copy with 1 change(s) present, checksum ok
+2026-12-18 19:52:18   libgstfakedec.so: copy with 1 change(s) present, checksum ok
+2026-12-18 19:52:18   libgstplayback.so: copy with 2 change(s) present, checksum ok
+2026-12-18 19:52:18   gst_1_0_registry.arm.bin: copy with 4 change(s) present, checksum ok
+2026-12-18 19:52:18   /usr/lib/gstreamer-1.0/libgstlgaudiodec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:52:19   /usr/lib/gstreamer-1.0/libgstdecproxy.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:52:19   /usr/lib/gstreamer-1.0/libgstfakedec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:52:19   /usr/lib/gstreamer-1.0/libgstplayback.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:52:19   /mnt/lg/flash/data/gst_1_0_registry.arm.bin: now the copy (bind mount, nothing written to the system)
+2026-12-18 19:52:19   no media player was running
+2026-12-18 19:52:19   notice when playing: on
+2026-12-18 19:52:19 on: TrueHD is passed through. A restart of the TV undoes all of it.
+2026-12-18 19:52:19 option tracks: off
+2026-12-18 19:52:19   no media player was running
+2026-12-18 19:52:19   /usr/lib/gstreamer-1.0/libgstplayback.so: original again
+2026-12-18 19:52:19 option tracks: on
+2026-12-18 19:52:19   no media player was running
+2026-12-18 19:52:19   /usr/lib/gstreamer-1.0/libgstplayback.so: now the copy
+2026-12-18 20:14:57 removing existing mounts first
+2026-12-18 20:14:57   no media player was running
+2026-12-18 20:14:57   /usr/lib/gstreamer-1.0/libgstplayback.so: original again
+2026-12-18 20:14:57   /usr/lib/gstreamer-1.0/libgstlgaudiodec.so: original again
+2026-12-18 20:14:57   /usr/lib/gstreamer-1.0/libgstfakedec.so: original again
+2026-12-18 20:14:57   /usr/lib/gstreamer-1.0/libgstdecproxy.so: original again
+2026-12-18 20:14:57   /mnt/lg/flash/data/gst_1_0_registry.arm.bin: original again
+2026-12-18 20:14:57 switching on (app 1.0.0)
+2026-12-18 20:14:57   TV recognised: LG G4 (o24), webOS 11.2.0, all 5 original files checked (SHA-256)
+2026-12-18 20:14:57   TrueHD plugin copied to /home/root/truehd
+2026-12-18 20:14:57   libgstlgaudiodec.so: copy with 5 change(s) present, checksum ok
+2026-12-18 20:14:57   libgstdecproxy.so: copy with 1 change(s) present, checksum ok
+2026-12-18 20:14:57   libgstfakedec.so: copy with 1 change(s) present, checksum ok
+2026-12-18 20:14:57   libgstplayback.so: copy with 2 change(s) present, checksum ok
+2026-12-18 20:14:58   gst_1_0_registry.arm.bin: copy made with 4 change(s), checksum ok
+2026-12-18 20:14:58   /usr/lib/gstreamer-1.0/libgstlgaudiodec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 20:14:58   /usr/lib/gstreamer-1.0/libgstdecproxy.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 20:14:58   /usr/lib/gstreamer-1.0/libgstfakedec.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 20:14:58   /usr/lib/gstreamer-1.0/libgstplayback.so: now the copy (bind mount, nothing written to the system)
+2026-12-18 20:14:58   /mnt/lg/flash/data/gst_1_0_registry.arm.bin: now the copy (bind mount, nothing written to the system)
+2026-12-18 20:14:58   no media player was running
+2026-12-18 20:14:58   notice when playing: on
+2026-12-18 20:14:58 on: TrueHD is passed through. A restart of the TV undoes all of it.

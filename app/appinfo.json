@@ -1,0 +1,16 @@
+{
+  "id": "de.skrworks.truehd",
+  "version": "1.0.0",
+  "vendor": "skrworks",
+  "type": "web",
+  "main": "index.html",
+  "title": "TrueHD Passthrough",
+  "appDescription": "Dolby TrueHD from Jellyfin, unchanged over eARC",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#202428",
+  "bgColor": "#14171a",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}
