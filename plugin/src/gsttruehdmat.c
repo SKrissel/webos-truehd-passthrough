@@ -32,7 +32,7 @@
 
 #define PACKAGE           "truehdmat"
 #define PLUGIN_VERSION    "1.24.10"
-#define TRUEHDMAT_REV     "1.0.0"
+#define TRUEHDMAT_REV     "1.1.0"
 #define DEFAULT_LOG       "/tmp/truehdmat.log"
 /* Caps name of the packed output. starfish derives the codec name reported to
  * audiooutputd from the decoder input caps ("audio/x-" stripped): audio/x-truehd

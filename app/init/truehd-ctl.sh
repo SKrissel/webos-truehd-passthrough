@@ -178,23 +178,34 @@ notice_start() {
 
 notice_stop() { pkill -f "truehd-ctl.sh notice-loop" 2> /dev/null; return 0; }
 
+# toast passed|decoded|watchdog, in the language of the TV
 toast() {
     command -v luna-send > /dev/null || return 0
     ui=$(luna-send -n 1 luna://com.webos.settingsservice/getSystemSettings '{"keys":["localeInfo"]}' 2> /dev/null \
         | tr -d ' \n' | sed -n 's/.*"UI":"\([a-z]*\).*/\1/p')
-    if [ "$ui" = de ]; then msg="$1 wird an die Soundanlage durchgereicht"; else msg="$1 is passed through to the sound system"; fi
+    what=TrueHD; grep -qx 'atmos=1' "$PSTATE" 2> /dev/null && what="TrueHD Atmos"
+    case "$ui:$1" in
+        de:passed) msg="$what wird an die Soundanlage durchgereicht";;
+        de:decoded) msg="$what wird vom TV selbst dekodiert und nicht durchgereicht, zum Beispiel bei den TV-Lautsprechern.";;
+        de:watchdog) msg="TrueHD ist verstummt: Der Tonausgang hat nicht mehr reagiert. Starte den Film neu.";;
+        *:passed) msg="$what is passed through to the sound system";;
+        *:decoded) msg="$what is decoded by the TV, not passed through, for example with the TV speakers.";;
+        *:watchdog) msg="TrueHD went silent: the sound output stopped responding. Start the film again.";;
+    esac
     luna-send -n 1 -a de.skrworks.truehd luna://com.webos.notification/createToast \
         "{\"sourceId\":\"de.skrworks.truehd\",\"message\":\"$msg\"}" > /dev/null 2>&1
 }
 
+# One toast when a playback starts injecting, one when a playback reports a problem (once each)
 notice_loop() {
     seen=$(sed -n 's/^start=//p' "$PSTATE" 2> /dev/null)
+    seen_problem=$(awk -F= '{ v[$1] = $2 } END { if (v["problem"] != "") print v["pid"] "-" v["instance"] "-" v["problem"] }' "$PSTATE" 2> /dev/null)
     while sleep 2; do
         [ -e "$DATA/notice-off" ] && exit 0
         now=$(sed -n 's/^start=//p' "$PSTATE" 2> /dev/null)
-        [ -n "$now" ] && [ "$now" != "$seen" ] || continue
-        seen=$now
-        if grep -qx 'atmos=1' "$PSTATE"; then toast "TrueHD Atmos"; else toast "TrueHD"; fi
+        if [ -n "$now" ] && [ "$now" != "$seen" ]; then seen=$now; toast passed; fi
+        problem=$(awk -F= '{ v[$1] = $2 } END { if (v["problem"] != "") print v["pid"] "-" v["instance"] "-" v["problem"] }' "$PSTATE" 2> /dev/null)
+        if [ -n "$problem" ] && [ "$problem" != "$seen_problem" ]; then seen_problem=$problem; toast "${problem##*-}"; fi
     done
 }
 
@@ -280,8 +291,9 @@ status() {
     if [ -L "$LINK" ] && [ ! -e "$DATA/blocked" ] && [ ! -e "$BOOTED" ] && [ "$up" -lt 300 ]; then echo "waiting=1"; fi
     # the plugin rewrites its state file every second while it injects, and once more at the end
     [ -s "$PSTATE" ] && awk -F= '{ v[$1] = $2 }
-        END { if (v["start"] != "") printf "last_start=%s\nlast_seconds=%d\nlast_atmos=%d\nlast_lost=%d\n",
-            v["start"], v["seconds"], v["atmos"], v["lost"] }' "$PSTATE"
+        END { if (v["start"] != "" || v["problem"] != "")
+            printf "last_start=%s\nlast_seconds=%d\nlast_atmos=%d\nlast_lost=%d\nlast_problem=%s\n",
+                v["start"], v["seconds"], v["atmos"], v["lost"], v["problem"] }' "$PSTATE"
     return 0
 }
 

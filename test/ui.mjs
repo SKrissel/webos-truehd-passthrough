@@ -15,7 +15,7 @@ const browser = await new Promise((resolve, reject) => {
 });
 
 // Replaces the Homebrew Channel. tv.status is what the script would print, tv.calls what the app asked for.
-const fakeTv = `window.tv = { calls: [], log: LOG, fail: {}, status: Object.assign({ version: '1.0.0', state: 'off', supported: 'yes', autostart: 'off' }, SETUP) };
+const fakeTv = `window.tv = { calls: [], log: LOG, fail: {}, status: Object.assign({ version: '1.1.0', state: 'off', supported: 'yes', autostart: 'off' }, SETUP) };
 window.closed_ = false; window.close = () => { window.closed_ = true; };
 if (!SETUP.noBridge) window.PalmServiceBridge = class { call(url, json) {
   const m = /^sh \\S*\\/app\\/init\\/truehd-ctl\\.sh (\\S+)(?: \\d+)?$/.exec(JSON.parse(json).command), c = m && m[1], s = tv.status;
@@ -111,6 +111,12 @@ try {
     await p.check('last film', has('Last film: TrueHD Atmos, 2 h 9 min, no sound lost')); await p.shot('readme-app');
     for (let i = 0; i < 4; i++) await p.down();
     await p.ok(); await p.check('explanation', has('What changes on the TV')); await p.shot('readme-help');
+  });
+  await page('decoded', { state: 'on', last_start: '', last_seconds: '0', last_atmos: '1', last_problem: 'decoded' }, 'en-GB', async p => {
+    await p.check('decoded film explained', has('Last film: TrueHD Atmos, decoded by the TV, not passed through (TV speakers?)') + " && document.getElementById('dot').className === 'warn'");
+  });
+  await page('stuck', { state: 'on', last_start: 'x', last_seconds: '754', last_atmos: '1', last_problem: 'watchdog' }, 'de-DE', async p => {
+    await p.check('stopped film explained', has('Letzter Film: TrueHD Atmos, 13 min, dann stumm, weil der Tonausgang hing'));
   });
   await page('blocked', { autostart: 'blocked' }, 'de-DE', async p => {
     await p.check('explains', has('Der letzte Start des TVs wurde unterbrochen')); await p.down(); await p.down(); await p.ok(); await p.check('allows again', `tv.calls.includes('autostart-on')`);

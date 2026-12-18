@@ -101,6 +101,9 @@ static struct
   gint64 last_state_mono;
   gchar *first_inject_utc;
   gboolean atmos;               /* the sink caps say atmos=true */
+  const gchar *problem;         /* for the app: NULL, "decoded" (the TV decodes TrueHD itself, no
+                                 * passthrough), "watchdog" (injection stopped, silent) */
+  guint gated_run;              /* bursts dropped by the eARC gate since the last injection */
 
   guint64 captured, injected, dropped_runaway, dropped_overflow, dropped_noseg,
       dropped_size, chain_errors, gated, watchdog_hits, paused_handovers, pcm_clipped;
@@ -237,21 +240,24 @@ reset_diag_locked (void)
   inj.chain_max_us = 0;
 }
 
-/* State file for the app: rewritten at most once per second while injecting and at the end
- * (an app cannot rely on the stats lines: they come every 60 s, and the player process often
- * stays alive after a film is stopped). Only playbacks that injected anything write it. */
+/* State file for the app: rewritten at most once per second while injecting, when a problem
+ * starts or ends, and at the end (an app cannot rely on the stats lines: they come every 60 s,
+ * and the player process often stays alive after a film is stopped). Only playbacks that
+ * injected anything or have a problem write it. */
 static void
 write_state_locked (gboolean ended)
 {
   gchar *txt;
 
-  if (!inj.state_file || !inj.injected)
+  if (!inj.state_file || (!inj.injected && !inj.problem))
     return;
   txt = g_strdup_printf ("pid=%d\ninstance=%d\nstart=%s\nseconds=%" G_GUINT64_FORMAT
-      "\natmos=%d\nlost=%" G_GUINT64_FORMAT "\nupdated=%" G_GINT64_FORMAT "\nended=%d\n",
+      "\natmos=%d\nlost=%" G_GUINT64_FORMAT "\nproblem=%s\nupdated=%" G_GINT64_FORMAT
+      "\nended=%d\n",
       (int) getpid (), inj.instance, inj.first_inject_utc ? inj.first_inject_utc : "",
       inj.injected / 50, inj.atmos ? 1 : 0, inj.dropped_runaway + inj.dropped_overflow
-      + inj.chain_errors + inj.watchdog_hits, g_get_real_time () / G_USEC_PER_SEC, ended ? 1 : 0);
+      + inj.chain_errors + inj.watchdog_hits, inj.problem ? inj.problem : "",
+      g_get_real_time () / G_USEC_PER_SEC, ended ? 1 : 0);
   g_file_set_contents (inj.state_file, txt, -1, NULL);
   g_free (txt);
   inj.last_state_mono = g_get_monotonic_time ();
@@ -920,6 +926,14 @@ inject_due (GstPad * pad)
       gst_buffer_unref (b->buf);
       g_free (b);
       inj.gated++;
+      /* 5 s of playback without a way to the eARC: the TV mixes and decodes TrueHD itself
+       * (TV speakers, for example), tell the app */
+      if (++inj.gated_run == 250 && !inj.problem) {
+        inj.problem = "decoded";
+        ilog ("no injection for 5 s of playback: the sound output is mixed (TV speakers?), "
+            "the TV decodes TrueHD itself, no passthrough");
+        write_state_locked (FALSE);
+      }
     }
     g_mutex_unlock (&inj.lock);
     return;
@@ -1030,6 +1044,8 @@ inject_due (GstPad * pad)
       ilog ("watchdog: handing a burst to the sink took %.0f ms (limit %u ms), injection "
           "stopped for this playback", took_rt / 1000.0, inj.cfg.watchdog_ms);
       log_stats_locked ("watchdog");
+      inj.problem = "watchdog";
+      write_state_locked (FALSE);
       clear_queue_locked ();
       break;
     }
@@ -1047,6 +1063,12 @@ inject_due (GstPad * pad)
     }
     inj.injected++;
     n++;
+    inj.gated_run = 0;
+    if (inj.problem && !g_strcmp0 (inj.problem, "decoded")) {
+      inj.problem = NULL;
+      ilog ("the eARC output passes sound unmixed again, passthrough goes on");
+      write_state_locked (FALSE);
+    }
     if (inj.injected == 1 || g_get_monotonic_time () - inj.last_state_mono >= G_USEC_PER_SEC)
       write_state_locked (FALSE);
     if (g_get_monotonic_time () - inj.last_stats_mono >=
@@ -1168,6 +1190,8 @@ inj_start (GstElement * packer, const InjConfig * cfg, const gchar * log_file,
         g_strdup_printf ("%s.state", log_file);
   inj.instance = instance;
   inj.atmos = FALSE;
+  inj.problem = NULL;
+  inj.gated_run = 0;
   inj.last_state_mono = 0;
   g_free (inj.first_inject_utc);
   inj.first_inject_utc = NULL;
@@ -1199,7 +1223,7 @@ inj_start (GstElement * packer, const InjConfig * cfg, const gchar * log_file,
     inj.stopped = TRUE;
     ilog ("%s exists: injection disabled", cfg->disable_file);
   }
-  ilog ("start (rev 3.5): mode=%s au=%u/%u lead=%u ms max=%u s watchdog=%u ms earc-check=%s "
+  ilog ("start (rev 3.6): mode=%s au=%u/%u lead=%u ms max=%u s watchdog=%u ms earc-check=%s "
       "stats=%u s log=%s; frames from lgaudiodec input, IEC 61937-9 big-endian",
       inj_mode_name (cfg->mode), cfg->au_samples, cfg->au_length, cfg->lead_ms,
       cfg->max_seconds, cfg->watchdog_ms, inj_earc_check_name (cfg->earc_check),

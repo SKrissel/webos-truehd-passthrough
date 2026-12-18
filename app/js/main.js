@@ -20,9 +20,15 @@
   }
 
   function lastFilm() {
-    if (!status.last_start) return t('neverPlayed');
+    if (!status.last_start && !status.last_problem) return t('neverPlayed');
+    var what = t(status.last_atmos === '1' ? 'atmos' : 'plain');
+    if (status.last_problem === 'decoded' || status.last_problem === 'watchdog') {
+      var problem = t(status.last_problem === 'decoded' ? 'problemDecoded' : 'problemWatchdog');
+      return +status.last_seconds ? t('lastProblem', { what: what, length: length(+status.last_seconds), problem: problem })
+        : t('lastSilent', { what: what, problem: problem });
+    }
     return t('last', {
-      what: t(status.last_atmos === '1' ? 'atmos' : 'plain'), length: length(+status.last_seconds),
+      what: what, length: length(+status.last_seconds),
       quality: status.last_lost === '0' ? t('clean') : t('lost', { n: status.last_lost })
     });
   }
@@ -33,7 +39,7 @@
     if (problem) return ['bad', problem.headline, problem.subline];
     if (!status) return ['busy', t('loading'), ''];
     if (status.waiting === '1') return ['busy', t('starting'), t('startingHint')];
-    if (status.state === 'on') return ['on', t('on'), lastFilm()];
+    if (status.state === 'on') return [status.last_problem ? 'warn' : 'on', t('on'), lastFilm()];
     if (status.state === 'foreign') return ['', t('foreign'), t('foreignHint')];
     if (status.state === 'partial') return ['bad', t('partial'), t('partialHint')];
     if (status.supported === 'no') return ['bad', t('unsupported'), t('unsupportedHint')];

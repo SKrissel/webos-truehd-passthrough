@@ -9,6 +9,7 @@ h1 { margin: 0; font-size: 50px; font-weight: 600; }
 #dot { flex: none; width: 30px; height: 30px; margin: 0 34px 0 8px; border-radius: 50%; background: #6b7178; }
 #dot.on { background: #4cd471; box-shadow: 0 0 34px rgba(76, 212, 113, .55); }
 #dot.bad { background: #ff5a4d; }
+#dot.warn { background: #ffb02e; }
 #dot.busy { background: #ffd02e; animation: pulse 1s infinite alternate; }
 @keyframes pulse { to { opacity: .35; } }
 #headline { font-size: 42px; font-weight: 600; }

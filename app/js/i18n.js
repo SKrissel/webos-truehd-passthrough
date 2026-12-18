@@ -9,6 +9,8 @@
       offHint: 'The TV runs with its original files.', partialHint: 'Switch it off and on again.', foreignHint: 'Switch it on here to use the version of this app.',
       neverPlayed: 'No TrueHD film played since the last restart.',
       last: 'Last film: {what}, {length}, {quality}', atmos: 'TrueHD Atmos', plain: 'TrueHD', clean: 'no sound lost', lost: '{n} sound blocks lost',
+      lastProblem: 'Last film: {what}, {length}, then {problem}', lastSilent: 'Last film: {what}, {problem}',
+      problemDecoded: 'decoded by the TV, not passed through (TV speakers?)', problemWatchdog: 'silent because the sound output got stuck',
       power: 'TrueHD passthrough', powerHint: 'Switching ends a running playback.',
       autostart: 'Switch on with the TV', autostartHint: 'After a webOS update it stays off by itself.',
       autostartBlocked: 'Paused: the last start of the TV was interrupted. Select to allow it again.',
@@ -22,9 +24,9 @@
         ['Safety', 'Before it switches on, the app checks every original file by its checksum. If one is different, for example after a webOS update, it stays off. The plugin only feeds the audio output while the TV passes sound unmixed over eARC, and it stops for the current film if the output gets stuck. If the TV restarts within 90 seconds of an autostart, the autostart pauses until you allow it again.'],
         ['Audio tracks', 'The player of the TV moves the default track to the front, but Jellyfin counts the tracks in file order, so the wrong track could play. With “Audio tracks in the right order” the player keeps the file order. Apps that choose no track then start with the first track of the file instead of the default one.'],
         ['Notice and details', 'The plugin writes a small status file while it plays. The notice and the line about the last film come from there. On the right, the details list every step the app took.'],
-        ['Limits', 'Made for and tested on an LG G4 with webOS 11.2.0 and a Sonos Arc, with TrueHD Atmos at 48 kHz. Other models or webOS versions need their own recipe, until then the app stays off. It needs root access through the Homebrew Channel.']
+        ['Limits', 'Made for and tested on an LG G4 with webOS 11.2.0 and a Sonos Arc, with TrueHD Atmos at 48 kHz. Other models or webOS versions need their own recipe, until then the app stays off. It needs root access through the Homebrew Channel. TrueHD is only passed through over eARC: with the TV speakers, the TV decodes it itself, and the app says so.']
       ],
-      notice: 'Notice when playing', noticeHint: 'A short message on the TV when a film starts with TrueHD.',
+      notice: 'Notice when playing', noticeHint: 'A short message on the TV when a film starts with TrueHD, or when it is not passed through.',
       logTitle: 'Details: what the app did last', noLog: 'Nothing yet',
       noteOn: 'In the Jellyfin app, switch on “TrueHD”. Leave “DTS” on as well: otherwise films that also have a DTS track may play the wrong track.',
       noteOff: 'While it is off, switch off “TrueHD” in the Jellyfin app, or films with TrueHD stay silent.'
@@ -37,6 +39,8 @@
       offHint: 'Der TV läuft mit seinen Originaldateien.', partialHint: 'Bitte einmal aus- und wieder einschalten.', foreignHint: 'Hier einschalten, um die Version dieser App zu nutzen.',
       neverPlayed: 'Seit dem letzten Neustart lief noch kein TrueHD-Film.',
       last: 'Letzter Film: {what}, {length}, {quality}', atmos: 'TrueHD Atmos', plain: 'TrueHD', clean: 'kein Ton verloren', lost: '{n} Tonblöcke verloren',
+      lastProblem: 'Letzter Film: {what}, {length}, dann {problem}', lastSilent: 'Letzter Film: {what}, {problem}',
+      problemDecoded: 'vom TV dekodiert, nicht durchgereicht (TV-Lautsprecher?)', problemWatchdog: 'stumm, weil der Tonausgang hing',
       power: 'TrueHD durchreichen', powerHint: 'Beim Umschalten endet eine laufende Wiedergabe.',
       autostart: 'Mit dem TV einschalten', autostartHint: 'Nach einem webOS-Update bleibt es von selbst aus.',
       autostartBlocked: 'Angehalten: Der letzte Start des TVs wurde unterbrochen. Auswählen, um ihn wieder zu erlauben.',
@@ -50,9 +54,9 @@
         ['Sicherheit', 'Vor dem Einschalten prüft die App jede Originaldatei anhand ihrer Prüfsumme. Weicht eine ab, zum Beispiel nach einem webOS-Update, bleibt sie aus. Das Plugin beliefert den Tonausgang nur, solange der TV den Ton ungemischt über eARC weitergibt, und hört für den laufenden Film auf, wenn der Ausgang hängt. Startet der TV innerhalb von 90 Sekunden nach einem Autostart neu, pausiert der Autostart, bis du ihn wieder erlaubst.'],
         ['Tonspuren', 'Der Player des TVs zieht die Standardspur nach vorn, Jellyfin zählt die Spuren aber in Dateireihenfolge. So konnte die falsche Spur laufen. Mit „Tonspuren in richtiger Reihenfolge“ behält der Player die Dateireihenfolge. Apps, die keine Spur auswählen, starten dann mit der ersten Spur der Datei statt mit der Standardspur.'],
         ['Hinweis und Details', 'Das Plugin schreibt beim Abspielen eine kleine Statusdatei. Daraus kommen der Hinweis und die Zeile zum letzten Film. Rechts in den Details steht jeder Schritt, den die App gemacht hat.'],
-        ['Grenzen', 'Gebaut für und getestet mit einem LG G4 mit webOS 11.2.0 und einer Sonos Arc, mit TrueHD Atmos in 48 kHz. Andere Modelle oder webOS-Versionen brauchen ein eigenes Rezept, bis dahin bleibt die App aus. Sie braucht Root-Zugriff über den Homebrew Channel.']
+        ['Grenzen', 'Gebaut für und getestet mit einem LG G4 mit webOS 11.2.0 und einer Sonos Arc, mit TrueHD Atmos in 48 kHz. Andere Modelle oder webOS-Versionen brauchen ein eigenes Rezept, bis dahin bleibt die App aus. Sie braucht Root-Zugriff über den Homebrew Channel. TrueHD wird nur über eARC durchgereicht: Mit den TV-Lautsprechern dekodiert der TV es selbst, und die App sagt das.']
       ],
-      notice: 'Hinweis beim Abspielen', noticeHint: 'Eine kurze Meldung am TV, wenn ein Film mit TrueHD startet.',
+      notice: 'Hinweis beim Abspielen', noticeHint: 'Eine kurze Meldung am TV, wenn ein Film mit TrueHD startet oder nicht durchgereicht wird.',
       logTitle: 'Details: Was die App zuletzt gemacht hat', noLog: 'Noch nichts',
       noteOn: 'In der Jellyfin-App „TrueHD“ einschalten. „DTS“ auch eingeschaltet lassen: sonst kann bei Filmen, die auch eine DTS-Spur haben, die falsche Spur laufen.',
       noteOff: 'Solange es aus ist, schalte in der Jellyfin-App „TrueHD“ aus. Sonst bleiben Filme mit TrueHD stumm.'

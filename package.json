@@ -1,6 +1,6 @@
 {
   "name": "truehd-passthrough",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Dolby TrueHD and Atmos from Jellyfin over eARC on rooted LG webOS TVs",
   "scripts": {
     "files": "python3 tools/make_files.py",

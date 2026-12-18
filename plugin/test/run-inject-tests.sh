@@ -166,11 +166,16 @@ echo "== 11. eARC output type fits (ct 6, mo 0)"
 TRUEHDMAT_EARC_FAKE="2 6 0 0 0" run earc6 mat fakesink "$CAPS_MAT" 6
 grep -q 'eARC output type st(2) ct(6) cn(0) sr(0) mo(0): bypass to eARC, injection allowed' $W/earc6.log \
     && grep -q 'first injection' $W/earc6.log && pass "injected at ct 6/mo 0" || fail "ct 6/mo 0 not recognised"
+grep -qx 'problem=' $W/earc6.state && pass "no problem in the state file" || fail "problem reported although the output fits"
 
 echo "== 12. eARC output type does not fit (ct 1, mo 1 = mixed PCM)"
-TRUEHDMAT_EARC_FAKE="2 1 0 0 1" run earc1 mat fakesink "$CAPS_MAT" 6
+TRUEHDMAT_EARC_FAKE="2 1 0 0 1" run earc1 mat fakesink "$CAPS_MAT" 9
 grep -q 'no bypass to eARC (needs ct 6/7 and mo 0), bursts are dropped' $W/earc1.log && ! grep -q 'first injection' $W/earc1.log \
     && grep -qE 'stats \(stop\):.* gated=[1-9]' $W/earc1.log && pass "nothing injected, due bursts dropped" || fail "injection despite ct 1/mo 1"
+sed 's/^/     state: /' $W/earc1.state 2>/dev/null | tr '\n' ' '; echo
+grep -q 'no injection for 5 s of playback: the sound output is mixed' $W/earc1.log \
+    && grep -qx 'problem=decoded' $W/earc1.state && grep -qx 'start=' $W/earc1.state && grep -qx 'seconds=0' $W/earc1.state \
+    && pass "after 5 s: problem=decoded in the state file for the app" || fail "playback without passthrough not reported"
 
 echo "== 13. eARC output type not readable (a PC has no LG device)"
 run earcna mat fakesink "$CAPS_MAT" 4
@@ -184,6 +189,7 @@ echo "== 14. watchdog: the sink hangs 300 ms on every ES buffer, limit 200 ms"
 run wd mat lgtestslowsink "$CAPS_MAT" 6 'inject-watchdog-ms=200\n'
 grep -q 'watchdog: handing a burst to the sink took .* injection stopped for this playback' $W/wd.log \
     && grep -qE 'stats \(stop\):.* watchdog=1 ' $W/wd.log && pass "the watchdog stops the injection" || fail "watchdog has no effect"
+grep -qx 'problem=watchdog' $W/wd.state && pass "problem=watchdog in the state file" || fail "watchdog not reported to the app"
 
 echo "== 15. permanent switch-off: inject.disabled next to the plugin"
 touch $W/plugin/inject.disabled

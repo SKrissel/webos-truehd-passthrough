@@ -57,7 +57,7 @@ ctl off > /dev/null; touch "$D/boot-pending"; PATH=$W/bin "$BB" sh "$L"; ok "int
 PATH=$W/bin "$BB" sh "$L"; ok "and stays off on the next boot" '[ "$(val state)" = off ]'
 ctl autostart-on > /dev/null; PATH=$W/bin "$BB" sh "$L"; ok "allowed again: boots on" '[ "$(val state)/$(val autostart)" = on/on ]'
 ctl autostart-off > /dev/null; ok "autostart off" '[ "$(val autostart)" = off ] && [ ! -e $L ]'
-printf 'pid=1\ninstance=1\nstart=2026-12-18T18:03:01.653Z\nseconds=5640\natmos=1\nlost=2\nupdated=1797617460\nended=1\n' > "$T/tmp/truehdmat.state"
+printf 'pid=1\ninstance=1\nstart=2026-12-18T18:03:01.653Z\nseconds=5640\natmos=1\nlost=2\nproblem=\nupdated=1797617460\nended=1\n' > "$T/tmp/truehdmat.state"
 ok "last film is read from the plugin state file" '[ "$(val last_start)/$(val last_seconds)/$(val last_atmos)/$(val last_lost)" = 2026-12-18T18:03:01.653Z/5640/1/2 ]'
 
 # notice: a fake luna-send records the toasts
@@ -72,8 +72,14 @@ sleep 2.5; ok "no toast for the film that played before" '[ ! -e "$W/toasts" ]'
 started A 1; ok "toast when a film starts injecting (TrueHD Atmos, German TV)" '[ $(toasts 1) = 1 ] && grep -q "TrueHD Atmos wird an die Soundanlage durchgereicht" "$W/toasts" && grep -q "sourceId.*de.skrworks.truehd" "$W/toasts"'
 ctl notice-off > /dev/null; LANG_UI=en-GB ctl notice-on > /dev/null; sleep 0.3   # the new loop first notes the current film
 started B 0; ok "next film: toast again (TrueHD, English TV)" '[ $(toasts 2) = 2 ] && tail -n 1 "$W/toasts" | grep -q "\"TrueHD is passed through to the sound system"'
+# a playback the TV decodes itself (TV speakers): one notice, not a second one for the same playback
+sed -i 's/^pid=.*/pid=2/; s/^start=.*/start=/; s/^problem=.*/problem=decoded/; s/^atmos=.*/atmos=1/' "$T/tmp/truehdmat.state"
+ok "decoded by the TV: notice" '[ $(toasts 3) = 3 ] && tail -n 1 "$W/toasts" | grep -q "TrueHD Atmos is decoded by the TV, not passed through"'
+ok "status names it" '[ "$(val last_problem)/$(val last_start)" = decoded/ ]'
+sed -i 's/^updated=.*/updated=2/' "$T/tmp/truehdmat.state"; sleep 2.5; ok "no second notice for the same playback" '[ $(toasts 4) = 3 ]'
+sed -i 's/^problem=.*/problem=watchdog/' "$T/tmp/truehdmat.state"; ok "watchdog: its own warning" '[ $(toasts 4) = 4 ] && tail -n 1 "$W/toasts" | grep -q "TrueHD went silent"'
 ctl notice-off > /dev/null; ok "notice off: loop ends" '[ $(loops) = 0 ] && [ "$(val notice)" = off ]'
-started C 1; sleep 2.5; ok "notice off: no toast" '[ $(toasts 3) = 2 ]'
+started C 1; sleep 2.5; ok "notice off: no toast" '[ $(toasts 5) = 4 ]'
 ctl notice-on > /dev/null; ok "notice on: loop again" '[ $(loops) = 1 ]'
 ctl off > /dev/null; ok "off ends the loop" '[ $(loops) = 0 ]'
 ctl notice-on > /dev/null; ok "notice on while off: no loop" '[ $(loops) = 0 ]'

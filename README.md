@@ -10,7 +10,8 @@ lost.
 
 - One switch for TrueHD passthrough; switching on or off takes about a second
 - Optional: switches on by itself when the TV starts
-- A short notice on the TV when a film starts with TrueHD, and the length of the last film with any sound lost
+- A short notice on the TV when a film starts with TrueHD, and another one when the TV decodes it itself instead
+- The length of the last film and whether any sound was lost
 - Fixes the audio track order, so Jellyfin plays the track you choose (can be switched off on its own)
 - Nothing on the TV is overwritten: the changed files are bind-mounted over the originals, a restart undoes everything
 - Explains in the app what it changes and why; the details show every step
@@ -47,7 +48,7 @@ Play a film with a TrueHD track. After a few seconds the notice appears, and the
 | TrueHD passthrough | On: the changed files are mounted and the players restarted. A running playback ends. |
 | Audio tracks in the right order | See [Audio tracks](#audio-tracks). Takes effect at once while passthrough is on. |
 | Switch on with the TV | Adds the app to the autostart of Homebrew Channel. |
-| Notice when playing | A toast when a film starts with TrueHD (Atmos). |
+| Notice when playing | A toast when a film starts with TrueHD (Atmos), or when it is not passed through. |
 | How does it work? | The explanation in place of the details; Back returns. |
 
 Up and Down move between the rows and scroll the details or the explanation, OK switches, Back closes. The pointer of
@@ -111,11 +112,20 @@ apps that choose no track start with the first track of the file instead of the 
 
 - `/home/root/truehd/truehd.log`: what the app did (also shown in the app)
 - `/tmp/truehdmat.log`: the plugin, one line per event, stats every 60 s, UTC timestamps
-- `/tmp/truehdmat.state`: the current or last playback, read by the app
+- `/tmp/truehdmat.state`: the current or last playback, read by the app (`problem=decoded` when the TV decodes
+  TrueHD itself, `problem=watchdog` when the injection was stopped)
 - Settings of the plugin: [`plugin/truehdmat.conf`](plugin/truehdmat.conf)
 
 ## Known limits
 
+- **TrueHD is only passed through over eARC.** When the TV mixes the sound itself, for example with the TV speakers,
+  it decodes TrueHD on its own and plays it like any other format; after 5 seconds the app shows a notice. Tested
+  with the TV speakers and a Bluetooth speaker; the optical output and sound systems without TrueHD have not been
+  tried.
+- If the watchdog stops the injection, TrueHD is silent for the rest of that playback; the app shows a notice. Start
+  the film again.
+- DTS from DVD files (VOB, MPEG program streams) may stay silent while the app is on: the patch reuses the caps entry
+  LG's decoder uses for that kind of DTS. DTS in MKV is not affected.
 - Only tested with TrueHD Atmos at 48 kHz. TrueHD without Atmos and 96 kHz have not been tried yet.
 - Dolby Digital Plus 7.1 still reaches the sound system as stereo, and DTS-HD/DTS:X as DTS 5.1. That is how the TV
   handles them, with or without the app.
